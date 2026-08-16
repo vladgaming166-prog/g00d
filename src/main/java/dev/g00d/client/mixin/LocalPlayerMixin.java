@@ -16,7 +16,10 @@ public class LocalPlayerMixin {
 		// InventoryMove / movement modules can hook here once registered.
 		Module inventoryMove = module("InventoryMove");
 		if (inventoryMove != null && inventoryMove.isEnabled()) {
-			// Placeholder: actual input passthrough is applied by the module implementation.
+			LocalPlayer self = (LocalPlayer) (Object) this;
+			if (net.minecraft.client.Minecraft.getInstance().screen != null) {
+				self.input.tick();
+			}
 		}
 	}
 

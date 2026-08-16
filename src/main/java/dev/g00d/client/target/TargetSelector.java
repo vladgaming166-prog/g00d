@@ -1,6 +1,7 @@
 package dev.g00d.client.target;
 
 import dev.g00d.client.G00DClient;
+import dev.g00d.client.module.combat.Hitbox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -75,7 +76,8 @@ public final class TargetSelector {
 		if (player == null || world == null) {
 			return Optional.empty();
 		}
-		AABB box = player.getBoundingBox().inflate(range);
+		double expand = Hitbox.getExpand();
+		AABB box = player.getBoundingBox().inflate(range + expand);
 		return world.getEntitiesOfClass(LivingEntity.class, box, entity -> isValid(player, entity)).stream()
 			.min(comparator(player));
 	}
@@ -87,8 +89,9 @@ public final class TargetSelector {
 		if (!invisible && entity.isInvisible()) {
 			return false;
 		}
+		double expand = Hitbox.getExpand();
 		double distance = player.distanceTo(entity);
-		if (distance > range) {
+		if (distance > range + expand) {
 			return false;
 		}
 		if (angleTo(player, entity) > fov * 0.5) {

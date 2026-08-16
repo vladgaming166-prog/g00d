@@ -43,6 +43,18 @@ public final class HudManager {
 		return Collections.unmodifiableList(elements);
 	}
 
+	public HudElement findByName(String name) {
+		if (name == null) {
+			return null;
+		}
+		for (HudElement element : elements) {
+			if (element.getName().equalsIgnoreCase(name)) {
+				return element;
+			}
+		}
+		return null;
+	}
+
 	public void setEditorOpen(boolean editorOpen) {
 		this.editorOpen = editorOpen;
 	}

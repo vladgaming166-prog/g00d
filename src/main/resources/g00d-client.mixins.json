@@ -7,7 +7,11 @@
     "MouseHandlerMixin",
     "LocalPlayerMixin",
     "MultiPlayerGameModeMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "LivingEntityMixin",
+    "LivingEntityAccessor",
+    "PlayerMixin",
+    "ClientInputAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
