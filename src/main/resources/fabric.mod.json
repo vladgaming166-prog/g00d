@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "g00d-client",
+  "version": "${version}",
+  "name": "G00D Client",
+  "description": "Premium client-side PvP and bridging toolkit for private/testing environments. Liquid Glass UI.",
+  "authors": ["G00D"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/g00d-client/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.g00d.client.G00DClient"]
+  },
+  "mixins": [
+    "g00d-client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

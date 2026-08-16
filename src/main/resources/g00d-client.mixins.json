@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "dev.g00d.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
+    "LocalPlayerMixin",
+    "MultiPlayerGameModeMixin",
+    "LivingEntityRendererMixin",
+    "LivingEntityMixin",
+    "LivingEntityAccessor",
+    "PlayerMixin",
+    "ClientInputAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
