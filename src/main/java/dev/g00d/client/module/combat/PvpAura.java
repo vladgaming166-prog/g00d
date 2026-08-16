@@ -1,5 +1,6 @@
 package dev.g00d.client.module.combat;
 
+import dev.g00d.client.G00DClient;
 import dev.g00d.client.module.Category;
 import dev.g00d.client.module.Module;
 import dev.g00d.client.module.UiCategory;
@@ -45,6 +46,8 @@ public final class PvpAura extends Module {
 		if (!timer.hasElapsed(delay.getLong())) return;
 		if (client.player.distanceTo(target) > range.getValue()) return;
 		if (requireLos.get() && !client.player.hasLineOfSight(target)) return;
+		var crits = G00DClient.get() != null ? G00DClient.get().modules().getByName("Criticals") : null;
+		if (crits instanceof Criticals criticals && !criticals.allowsAttack(client, target)) return;
 		client.gameMode.attack(client.player, target);
 		client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
 		timer.reset();

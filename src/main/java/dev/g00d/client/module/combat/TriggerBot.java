@@ -1,5 +1,6 @@
 package dev.g00d.client.module.combat;
 
+import dev.g00d.client.G00DClient;
 import dev.g00d.client.module.Category;
 import dev.g00d.client.module.Module;
 import dev.g00d.client.module.UiCategory;
@@ -29,6 +30,8 @@ public final class TriggerBot extends Module {
 		if (playersOnly.get() && !(living instanceof Player)) return;
 		if (critOnly.get() && !(client.player.fallDistance > 0.0F && !client.player.onGround())) return;
 		if (!timer.hasElapsed(delay.getLong())) return;
+		var crits = G00DClient.get() != null ? G00DClient.get().modules().getByName("Criticals") : null;
+		if (crits instanceof Criticals criticals && !criticals.allowsAttack(client, living)) return;
 		client.gameMode.attack(client.player, living);
 		client.player.swing(InteractionHand.MAIN_HAND);
 		timer.reset();
