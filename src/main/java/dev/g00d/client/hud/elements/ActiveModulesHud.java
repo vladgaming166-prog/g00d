@@ -33,7 +33,7 @@ public final class ActiveModulesHud extends HudElement {
 		int height = 16 + rows * 11;
 		int x = (int) getX();
 		int y = (int) getY();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), height, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), height, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "Active", x + 8, y + 4, Theme.CYAN, false);
 		int cy = y + 16;
 		int count = 0;

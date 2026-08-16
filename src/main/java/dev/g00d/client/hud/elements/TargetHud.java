@@ -36,7 +36,7 @@ public final class TargetHud extends HudElement {
 		LivingEntity target = selector.findTarget(client.player, client.level).orElse(null);
 		int x = (int) getX();
 		int y = (int) getY();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), getHeight(), 6, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		if (target == null) {
 			graphics.drawString(client.font, "No target", x + 10, y + 14, Theme.TEXT_DIM, false);
 			return;

@@ -11,17 +11,23 @@ public abstract class HudElement {
 	private final float defaultX;
 	private final float defaultY;
 	private float scale = 1.0f;
-	private boolean visible = true;
+	private float opacity = 1.0f;
+	private boolean visible;
 	private boolean dragging;
 	private double dragOffsetX;
 	private double dragOffsetY;
 
-	protected HudElement(String name, float defaultX, float defaultY) {
+	protected HudElement(String name, float defaultX, float defaultY, boolean defaultVisible) {
 		this.name = name;
 		this.defaultX = defaultX;
 		this.defaultY = defaultY;
 		this.x = defaultX;
 		this.y = defaultY;
+		this.visible = defaultVisible;
+	}
+
+	protected HudElement(String name, float defaultX, float defaultY) {
+		this(name, defaultX, defaultY, false);
 	}
 
 	public String getName() {
@@ -49,7 +55,15 @@ public abstract class HudElement {
 	}
 
 	public void setScale(float scale) {
-		this.scale = Math.max(0.5f, Math.min(2.0f, scale));
+		this.scale = Math.max(0.5f, Math.min(2.5f, scale));
+	}
+
+	public float getOpacity() {
+		return opacity;
+	}
+
+	public void setOpacity(float opacity) {
+		this.opacity = Math.max(0.15f, Math.min(1.0f, opacity));
 	}
 
 	public boolean isVisible() {
@@ -72,6 +86,10 @@ public abstract class HudElement {
 	public abstract int getWidth();
 
 	public abstract int getHeight();
+
+	/** Tick/update cached data — called from client tick, not render. */
+	public void tick(Minecraft client) {
+	}
 
 	public abstract void render(GuiGraphics graphics, Minecraft client, DeltaTracker delta);
 
@@ -101,5 +119,10 @@ public abstract class HudElement {
 
 	public boolean contains(double mouseX, double mouseY) {
 		return mouseX >= x && mouseX <= x + getWidth() * scale && mouseY >= y && mouseY <= y + getHeight() * scale;
+	}
+
+	protected int applyOpacity(int argb) {
+		int a = (int) (((argb >>> 24) & 0xFF) * opacity);
+		return (a << 24) | (argb & 0x00FFFFFF);
 	}
 }

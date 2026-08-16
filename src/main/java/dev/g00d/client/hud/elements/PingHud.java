@@ -34,7 +34,7 @@ public final class PingHud extends HudElement {
 		}
 		int x = (int) getX();
 		int y = (int) getY();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), getHeight(), 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, ping + " ms", x + 10, y + 5, Theme.CYAN, false);
 	}
 }

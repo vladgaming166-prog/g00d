@@ -23,7 +23,9 @@ public final class TotemPopCounter extends Module {
 
 	public TotemPopCounter() {
 		super("Totem Pop Counter", "Track nearby totem pops", Category.COMBAT, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onDisable() {
@@ -51,7 +53,7 @@ public final class TotemPopCounter extends Module {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) return;
 		int y = 60;
-		GlassRenderer.frostedPanel(graphics, 8, y, 120, 18 + pops.size() * 12, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, 8, y, 120, 18 + pops.size() * 12, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "Totem Pops", 14, y + 4, Theme.CYAN, false);
 		int row = y + 16;
 		for (var entry : pops.entrySet()) {

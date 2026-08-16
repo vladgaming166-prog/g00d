@@ -17,7 +17,9 @@ public final class PlacementPreview extends Module {
 
 	public PlacementPreview() {
 		super("Placement Preview", "Show next placement position", Category.BRIDGING, UiCategory.SUPER_BRIDGING);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {
@@ -33,7 +35,7 @@ public final class PlacementPreview extends Module {
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		GlassRenderer.frostedPanel(graphics, 8, 440, 160, 18, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, 8, 440, 160, 18, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "Place: " + preview, 14, 445, Theme.TEXT, false);
 	}
 }

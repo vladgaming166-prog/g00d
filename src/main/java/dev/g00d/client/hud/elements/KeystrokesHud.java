@@ -3,15 +3,25 @@ package dev.g00d.client.hud.elements;
 import dev.g00d.client.gui.render.GlassRenderer;
 import dev.g00d.client.gui.theme.Theme;
 import dev.g00d.client.hud.HudElement;
-import dev.g00d.client.util.ColorUtil;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import org.lwjgl.glfw.GLFW;
 
 public final class KeystrokesHud extends HudElement {
+	private static final String[] LABELS = {"W", "A", "S", "D", "LMB", "RMB"};
+	private static final int[] KEYS = {
+		GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_S, GLFW.GLFW_KEY_D, -1, -2
+	};
+	private static final int[] OX = {26, 0, 26, 52, 0, 38};
+	private static final int[] OY = {0, 26, 26, 26, 52, 52};
+	private static final int[] WW = {22, 22, 22, 22, 36, 36};
+
+	private final boolean[] down = new boolean[6];
+	private boolean dirty = true;
+
 	public KeystrokesHud() {
-		super("Keystrokes", 8, 100);
+		super("Keystrokes", 8, 100, true);
 	}
 
 	@Override
@@ -25,26 +35,46 @@ public final class KeystrokesHud extends HudElement {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, Minecraft client, DeltaTracker delta) {
-		int x = (int) getX();
-		int y = (int) getY();
+	public void tick(Minecraft client) {
 		long window = client.getWindow().handle();
-		drawKey(graphics, client, x + 26, y, "W", isDown(window, GLFW.GLFW_KEY_W));
-		drawKey(graphics, client, x, y + 26, "A", isDown(window, GLFW.GLFW_KEY_A));
-		drawKey(graphics, client, x + 26, y + 26, "S", isDown(window, GLFW.GLFW_KEY_S));
-		drawKey(graphics, client, x + 52, y + 26, "D", isDown(window, GLFW.GLFW_KEY_D));
-		drawKey(graphics, client, x, y + 52, "LMB", client.mouseHandler.isLeftPressed());
-		drawKey(graphics, client, x + 38, y + 52, "RMB", client.mouseHandler.isRightPressed());
+		boolean changed = false;
+		for (int i = 0; i < 6; i++) {
+			boolean state;
+			if (KEYS[i] == -1) {
+				state = client.mouseHandler.isLeftPressed();
+			} else if (KEYS[i] == -2) {
+				state = client.mouseHandler.isRightPressed();
+			} else {
+				state = GLFW.glfwGetKey(window, KEYS[i]) == GLFW.GLFW_PRESS;
+			}
+			if (state != down[i]) {
+				down[i] = state;
+				changed = true;
+			}
+		}
+		if (changed) {
+			dirty = true;
+		}
 	}
 
-	private static void drawKey(GuiGraphics graphics, Minecraft client, int x, int y, String label, boolean down) {
-		int w = label.length() > 1 ? 36 : 22;
-		int fill = down ? ColorUtil.withAlpha(Theme.CYAN, 160) : Theme.PANEL_BG;
-		GlassRenderer.frostedPanel(graphics, x, y, w, 22, 4, fill, Theme.BORDER);
-		graphics.drawString(client.font, label, x + (w - client.font.width(label)) / 2, y + 7, Theme.TEXT, false);
-	}
-
-	private static boolean isDown(long window, int key) {
-		return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+	@Override
+	public void render(GuiGraphics graphics, Minecraft client, DeltaTracker delta) {
+		int baseX = (int) getX();
+		int baseY = (int) getY();
+		for (int i = 0; i < 6; i++) {
+			int x = baseX + OX[i];
+			int y = baseY + OY[i];
+			int w = WW[i];
+			int fill = down[i]
+				? applyOpacity(Theme.ACCENT & 0x00FFFFFF | 0xA0000000)
+				: applyOpacity(Theme.PANEL_BG_SOLID);
+			GlassRenderer.hudPanel(graphics, x, y, w, 22, fill, applyOpacity(Theme.BORDER));
+			int tw = client.font.width(LABELS[i]);
+			graphics.drawString(client.font, LABELS[i], x + (w - tw) / 2, y + 7, applyOpacity(Theme.TEXT), false);
+		}
+		if (isDragging()) {
+			GlassRenderer.borderRect(graphics, baseX - 1, baseY - 1, getWidth() + 2, getHeight() + 2, Theme.ACCENT);
+		}
+		dirty = false;
 	}
 }

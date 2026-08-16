@@ -12,7 +12,9 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class DirectionHud extends Module {
 	public DirectionHud() {
 		super("Direction HUD", "Show facing direction", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {
@@ -22,7 +24,7 @@ public final class DirectionHud extends Module {
 		int yaw = Math.floorMod(Math.round(client.player.getYRot()), 360);
 		int x = client.getWindow().getGuiScaledWidth() / 2 - 40;
 		int y = 8;
-		GlassRenderer.frostedPanel(graphics, x, y, 80, 18, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, 80, 18, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, dir + " " + yaw, x + 10, y + 5, Theme.CYAN, false);
 	}
 }

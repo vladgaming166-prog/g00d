@@ -13,7 +13,9 @@ import net.minecraft.util.ARGB;
 public final class TimingIndicator extends Module {
 	public TimingIndicator() {
 		super("Timing Indicator", "Visual place-timing metronome", Category.BRIDGING, UiCategory.SUPER_BRIDGING);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {

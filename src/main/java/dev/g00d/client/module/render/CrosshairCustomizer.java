@@ -17,7 +17,9 @@ public final class CrosshairCustomizer extends Module {
 
 	public CrosshairCustomizer() {
 		super("Crosshair Customizer", "Draw a custom crosshair", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {

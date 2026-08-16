@@ -28,7 +28,7 @@ public final class CpsHud extends HudElement {
 		int x = (int) getX();
 		int y = (int) getY();
 		String text = "CPS " + CpsTracker.get().getLeftCps() + " | " + CpsTracker.get().getRightCps();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), getHeight(), 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, text, x + 6, y + 5, Theme.TEXT, false);
 	}
 }

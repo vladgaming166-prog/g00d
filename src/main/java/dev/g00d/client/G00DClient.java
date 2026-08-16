@@ -50,6 +50,7 @@ public final class G00DClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			keybindManager.onTick(client);
+			dev.g00d.client.target.TargetManager.get().tick(client);
 			moduleManager.onTick(client);
 			notificationManager.onTick();
 			hudManager.onTick(client);

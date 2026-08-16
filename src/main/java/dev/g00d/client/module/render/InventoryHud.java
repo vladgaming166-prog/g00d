@@ -13,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
 public final class InventoryHud extends Module {
 	public InventoryHud() {
 		super("Inventory HUD", "Show hotbar item names", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {
@@ -25,7 +27,7 @@ public final class InventoryHud extends Module {
 		int w = client.font.width(name) + 16;
 		int x = client.getWindow().getGuiScaledWidth() / 2 - w / 2;
 		int y = client.getWindow().getGuiScaledHeight() - 60;
-		GlassRenderer.frostedPanel(graphics, x, y, w, 18, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, w, 18, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, name, x + 8, y + 5, Theme.TEXT, false);
 	}
 }

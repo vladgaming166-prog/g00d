@@ -26,7 +26,9 @@ public final class EnemyHighlight extends Module {
 
 	public EnemyHighlight() {
 		super("Enemy Highlight", "Mark nearby enemies on HUD", Category.COMBAT, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {
@@ -46,7 +48,7 @@ public final class EnemyHighlight extends Module {
 			if (ignoreFriends.get() && G00DClient.get() != null && G00DClient.get().friends().isFriend(player)) continue;
 			if (client.player.distanceTo(player) > range.getValue()) continue;
 			if (count == 0) {
-				GlassRenderer.frostedPanel(graphics, 8, y, 140, 60, 5, Theme.PANEL_BG, Theme.BORDER);
+				GlassRenderer.hudPanel(graphics, 8, y, 140, 60, Theme.PANEL_BG, Theme.BORDER);
 				graphics.drawString(client.font, "Enemies", 14, y + 4, color.getArgb(), false);
 			}
 			graphics.drawString(client.font, player.getGameProfile().name(), 14, y + 18 + count * 12, Theme.TEXT, false);

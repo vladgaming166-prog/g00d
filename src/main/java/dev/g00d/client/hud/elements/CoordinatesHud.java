@@ -31,7 +31,7 @@ public final class CoordinatesHud extends HudElement {
 		int x = (int) getX();
 		int y = (int) getY();
 		int width = Math.max(getWidth(), client.font.width(text) + 14);
-		GlassRenderer.frostedPanel(graphics, x, y, width, getHeight(), 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, width, getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, text, x + 7, y + 5, Theme.TEXT, false);
 	}
 }

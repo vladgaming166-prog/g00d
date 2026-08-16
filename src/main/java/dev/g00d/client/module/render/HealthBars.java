@@ -18,7 +18,9 @@ public final class HealthBars extends Module {
 
 	public HealthBars() {
 		super("Health Bars", "Draw health bars for targets", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {

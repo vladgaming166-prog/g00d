@@ -16,7 +16,9 @@ public final class Nametags extends Module {
 
 	public Nametags() {
 		super("Nametags", "Enhanced player nametag list", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {

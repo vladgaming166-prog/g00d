@@ -74,7 +74,7 @@ public final class NotificationManager {
 			int accent = ColorUtil.withAlpha(entry.type.getAccent(), (int) (255 * alpha));
 			int text = ColorUtil.withAlpha(Theme.TEXT, (int) (255 * alpha));
 
-			GlassRenderer.frostedPanel(graphics, x + slide, y - height, width, height, 6, bg, border);
+			GlassRenderer.panel(graphics, x + slide, y - height, width, height, bg, border);
 			graphics.fill(x + slide, y - height + 4, x + slide + 3, y - 4, accent);
 			graphics.drawString(mc.font, entry.message, x + slide + 10, y - height + 7, text, false);
 			y -= height + 6;

@@ -38,7 +38,7 @@ public final class BridgingHud extends HudElement {
 		}
 		int x = (int) getX();
 		int y = (int) getY();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), getHeight(), 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "Blocks: " + blocks, x + 8, y + 5, Theme.TEXT, false);
 		boolean bridging = client.player.getMainHandItem().getItem() instanceof BlockItem
 			|| client.player.getOffhandItem().getItem() instanceof BlockItem;

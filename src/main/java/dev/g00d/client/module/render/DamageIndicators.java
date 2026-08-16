@@ -22,7 +22,9 @@ public final class DamageIndicators extends Module {
 
 	public DamageIndicators() {
 		super("Damage Indicators", "Show damage dealt/taken indicators", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {

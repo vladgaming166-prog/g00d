@@ -31,7 +31,7 @@ public final class ArmorHud extends HudElement {
 		}
 		int x = (int) getX();
 		int y = (int) getY();
-		GlassRenderer.frostedPanel(graphics, x, y, getWidth(), getHeight(), 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, x, y, getWidth(), getHeight(), Theme.PANEL_BG, Theme.BORDER);
 		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 		int ix = x + 4;
 		for (EquipmentSlot slot : slots) {

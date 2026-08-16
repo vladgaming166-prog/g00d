@@ -88,6 +88,15 @@ public final class ConfigManager {
 	}
 
 	public void save() {
+		saveInternal(true);
+	}
+
+	/** Persist without toast spam (e.g. on GUI close). */
+	public void saveQuiet() {
+		saveInternal(false);
+	}
+
+	private void saveInternal(boolean notify) {
 		try {
 			Files.createDirectories(configDir);
 			JsonObject root = new JsonObject();
@@ -98,13 +107,15 @@ public final class ConfigManager {
 			try (Writer writer = Files.newBufferedWriter(configFile)) {
 				GSON.toJson(root, writer);
 			}
-			G00DClient.LOGGER.info("Saved config to {}", configFile);
-			if (G00DClient.get() != null && G00DClient.get().notifications() != null) {
-				G00DClient.get().notifications().push("Config saved", NotificationManager.Type.SUCCESS);
+			if (notify) {
+				G00DClient.LOGGER.info("Saved config to {}", configFile);
+				if (G00DClient.get() != null && G00DClient.get().notifications() != null) {
+					G00DClient.get().notifications().push("Config saved", NotificationManager.Type.SUCCESS);
+				}
 			}
 		} catch (IOException e) {
 			G00DClient.LOGGER.error("Failed to save config", e);
-			if (G00DClient.get() != null && G00DClient.get().notifications() != null) {
+			if (notify && G00DClient.get() != null && G00DClient.get().notifications() != null) {
 				G00DClient.get().notifications().push("Config save failed", NotificationManager.Type.ERROR);
 			}
 		}
@@ -119,8 +130,10 @@ public final class ConfigManager {
 		}
 		for (HudElement element : G00DClient.get().hud().getElements()) {
 			element.resetPosition();
-			element.setVisible(true);
 			element.setScale(1.0f);
+			element.setOpacity(1.0f);
+			boolean defOn = element.getName().equals("FPS") || element.getName().equals("Keystrokes");
+			element.setVisible(defOn);
 		}
 		setGuiScale(1.0f);
 		setGuiPos(-1.0f, -1.0f);
@@ -192,6 +205,9 @@ public final class ConfigManager {
 			if (elementJson.has("visible")) {
 				element.setVisible(elementJson.get("visible").getAsBoolean());
 			}
+			if (elementJson.has("opacity")) {
+				element.setOpacity(elementJson.get("opacity").getAsFloat());
+			}
 		}
 	}
 
@@ -206,6 +222,7 @@ public final class ConfigManager {
 			elementJson.addProperty("y", element.getY());
 			elementJson.addProperty("scale", element.getScale());
 			elementJson.addProperty("visible", element.isVisible());
+			elementJson.addProperty("opacity", element.getOpacity());
 			hudJson.add(element.getName(), elementJson);
 		}
 		return hudJson;

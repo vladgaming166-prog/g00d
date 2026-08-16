@@ -13,7 +13,9 @@ import net.minecraft.client.gui.GuiGraphics;
 public final class BridgingCps extends Module {
 	public BridgingCps() {
 		super("Bridging CPS", "Show placement CPS while bridging", Category.BRIDGING, UiCategory.SUPER_BRIDGING);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {
@@ -25,7 +27,7 @@ public final class BridgingCps extends Module {
 	@Override
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		GlassRenderer.frostedPanel(graphics, 8, 460, 100, 18, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, 8, 460, 100, 18, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "B-CPS " + CpsTracker.get().getRightCps(), 14, 465, Theme.CYAN, false);
 	}
 }

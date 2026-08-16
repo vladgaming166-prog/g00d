@@ -11,7 +11,6 @@ import dev.g00d.client.setting.KeybindSetting;
 import dev.g00d.client.setting.ModeSetting;
 import dev.g00d.client.setting.NumberSetting;
 import dev.g00d.client.setting.Setting;
-import dev.g00d.client.util.ColorUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -21,13 +20,15 @@ import java.util.List;
 public final class ModuleCard {
 	private final Module module;
 	private final ToggleSwitch toggle = new ToggleSwitch();
-	private final Animation expandAnim = new Animation(0.0f, 12.0f);
+	private final Animation expandAnim = new Animation(0.0f, 14.0f);
 	private final List<Object> controls = new ArrayList<>();
 	private boolean expanded;
 	private int x;
 	private int y;
 	private int width;
-	private final int baseHeight = 54;
+	private final int baseHeight = 48;
+	private String trimmedDesc = "";
+	private int trimmedForWidth = -1;
 
 	public ModuleCard(Module module) {
 		this.module = module;
@@ -59,65 +60,97 @@ public final class ModuleCard {
 		toggle.tick();
 		expandAnim.setTarget(expanded ? 1.0f : 0.0f);
 		expandAnim.update(1.0f);
-		for (Object control : controls) {
-			if (control instanceof BooleanControl booleanControl) {
-				booleanControl.tick();
+		if (expandAnim.get() > 0.01f) {
+			for (Object control : controls) {
+				if (control instanceof BooleanControl booleanControl) {
+					booleanControl.tick();
+				}
 			}
 		}
 	}
 
 	public int getHeight() {
+		if (expandAnim.get() < 0.01f) {
+			return baseHeight;
+		}
 		int settingsHeight = 0;
 		for (Object control : controls) {
 			settingsHeight += heightOf(control) + 4;
 		}
-		return baseHeight + (int) (settingsHeight * expandAnim.get()) + (expandAnim.get() > 0.01f ? 8 : 0);
+		return baseHeight + (int) (settingsHeight * expandAnim.get()) + 6;
 	}
 
 	public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
 		int height = getHeight();
-		int fill = module.isEnabled()
-			? ColorUtil.withAlpha(Theme.PRIMARY, 70)
-			: ColorUtil.withAlpha(Theme.NAVY, 160);
-		GlassRenderer.frostedPanel(graphics, x, y, width, height, 10, fill, Theme.BORDER);
-		graphics.drawString(font, module.getName(), x + 12, y + 10, Theme.WHITE, false);
-		graphics.drawString(font, trim(font, module.getDescription(), width - 90), x + 12, y + 24, Theme.TEXT_DIM, false);
+		int fill = module.isEnabled() ? Theme.CARD_BG_ON : Theme.CARD_BG;
+		// Cheap panel — no multi-layer glass on every card
+		GlassRenderer.panel(graphics, x, y, width, height, fill, Theme.BORDER);
+		if (module.isEnabled()) {
+			graphics.fill(x, y, x + 2, y + height, Theme.CYAN);
+		}
 
-		toggle.setBounds(x + width - 46, y + 12);
+		graphics.drawString(font, module.getName(), x + 10, y + 8, Theme.WHITE, false);
+		ensureTrimmed(font);
+		graphics.drawString(font, trimmedDesc, x + 10, y + 22, Theme.TEXT_DIM, false);
+
+		toggle.setBounds(x + width - 44, y + 10);
 		toggle.render(graphics);
 
-		int settingsBtnX = x + width - 70;
-		GlassRenderer.roundedRect(graphics, settingsBtnX, y + 34, 18, 12, 3,
-			ColorUtil.withAlpha(Theme.CYAN, expanded ? 140 : 70));
-		graphics.drawString(font, expanded ? "▾" : "▸", settingsBtnX + 5, y + 35, Theme.TEXT, false);
+		int settingsBtnX = x + width - 68;
+		GlassRenderer.panel(graphics, settingsBtnX, y + 32, 16, 10,
+			expanded ? Theme.ACCENT : Theme.NAVY, Theme.BORDER);
+		graphics.drawString(font, expanded ? "▾" : "▸", settingsBtnX + 4, y + 31, Theme.TEXT, false);
 
 		if (expandAnim.get() > 0.01f) {
 			int cy = y + baseHeight;
-			GlassRenderer.enableScissor(graphics, x + 8, y + baseHeight - 2, width - 16, height - baseHeight + 2);
 			for (Object control : controls) {
-				layoutControl(control, x + 12, cy, width - 24);
+				layoutControl(control, x + 10, cy, width - 20);
 				renderControl(control, graphics, font, mouseX, mouseY);
 				cy += heightOf(control) + 4;
 			}
-			GlassRenderer.disableScissor(graphics);
 		}
 	}
 
+	private void ensureTrimmed(Font font) {
+		int max = width - 86;
+		if (max == trimmedForWidth && !trimmedDesc.isEmpty()) {
+			return;
+		}
+		trimmedForWidth = max;
+		String text = module.getDescription();
+		if (font.width(text) <= max) {
+			trimmedDesc = text;
+			return;
+		}
+		String ellipsis = "...";
+		int ellipsisWidth = font.width(ellipsis);
+		StringBuilder builder = new StringBuilder(text.length());
+		for (int i = 0; i < text.length(); i++) {
+			builder.append(text.charAt(i));
+			if (font.width(builder.toString()) + ellipsisWidth > max) {
+				builder.setLength(Math.max(0, builder.length() - 1));
+				builder.append(ellipsis);
+				break;
+			}
+		}
+		trimmedDesc = builder.toString();
+	}
+
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		toggle.setBounds(x + width - 46, y + 12);
+		toggle.setBounds(x + width - 44, y + 10);
 		if (toggle.mouseClicked(mouseX, mouseY)) {
 			module.toggle();
 			return true;
 		}
-		int settingsBtnX = x + width - 70;
-		if (mouseX >= settingsBtnX && mouseX <= settingsBtnX + 18 && mouseY >= y + 34 && mouseY <= y + 46) {
+		int settingsBtnX = x + width - 68;
+		if (mouseX >= settingsBtnX && mouseX <= settingsBtnX + 16 && mouseY >= y + 32 && mouseY <= y + 42) {
 			expanded = !expanded;
 			return true;
 		}
 		if (expandAnim.get() > 0.5f) {
 			int cy = y + baseHeight;
 			for (Object control : controls) {
-				layoutControl(control, x + 12, cy, width - 24);
+				layoutControl(control, x + 10, cy, width - 20);
 				if (clickControl(control, mouseX, mouseY, button)) {
 					return true;
 				}
@@ -133,7 +166,7 @@ public final class ModuleCard {
 		}
 		int cy = y + baseHeight;
 		for (Object control : controls) {
-			layoutControl(control, x + 12, cy, width - 24);
+			layoutControl(control, x + 10, cy, width - 20);
 			if (control instanceof SliderControl sliderControl) {
 				sliderControl.mouseDragged(mouseX);
 			}
@@ -190,23 +223,5 @@ public final class ModuleCard {
 		if (control instanceof KeybindControl c) return c.getHeight();
 		if (control instanceof ColorControl c) return c.getHeight();
 		return 18;
-	}
-
-	private static String trim(Font font, String text, int maxWidth) {
-		if (font.width(text) <= maxWidth) {
-			return text;
-		}
-		String ellipsis = "...";
-		int ellipsisWidth = font.width(ellipsis);
-		StringBuilder builder = new StringBuilder();
-		for (int i = 0; i < text.length(); i++) {
-			builder.append(text.charAt(i));
-			if (font.width(builder.toString()) + ellipsisWidth > maxWidth) {
-				builder.setLength(Math.max(0, builder.length() - 1));
-				builder.append(ellipsis);
-				break;
-			}
-		}
-		return builder.toString();
 	}
 }

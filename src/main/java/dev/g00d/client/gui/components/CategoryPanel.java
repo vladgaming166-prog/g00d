@@ -6,7 +6,6 @@ import dev.g00d.client.gui.render.GlassRenderer;
 import dev.g00d.client.gui.theme.Theme;
 import dev.g00d.client.module.Module;
 import dev.g00d.client.module.UiCategory;
-import dev.g00d.client.util.ColorUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -16,16 +15,22 @@ import java.util.List;
 public final class CategoryPanel {
 	private final UiCategory category;
 	private final List<ModuleCard> cards = new ArrayList<>();
-	private final Animation expandAnim = new Animation(0.0f, 11.0f);
-	private final Animation hoverAnim = new Animation(0.0f, 14.0f);
+	private final Animation expandAnim = new Animation(0.0f, 14.0f);
+	private final Animation hoverAnim = new Animation(0.0f, 16.0f);
 	private boolean expanded;
 	private int x;
 	private int y;
 	private int width;
-	private final int headerHeight = 42;
+	private final int headerHeight = 44;
+	private int clipTop;
+	private int clipBottom;
+	private String titleCache;
+	private String descCache;
 
 	public CategoryPanel(UiCategory category) {
 		this.category = category;
+		this.titleCache = category.getIcon() + "  " + category.getDisplayName();
+		this.descCache = category.getDescription();
 		for (Module module : G00DClient.get().modules().getByUiCategory(category)) {
 			cards.add(new ModuleCard(module));
 		}
@@ -37,16 +42,26 @@ public final class CategoryPanel {
 		this.width = width;
 	}
 
+	public void setClip(int clipTop, int clipBottom) {
+		this.clipTop = clipTop;
+		this.clipBottom = clipBottom;
+	}
+
 	public void tick() {
 		expandAnim.setTarget(expanded ? 1.0f : 0.0f);
 		expandAnim.update(1.0f);
 		hoverAnim.update(1.0f);
-		for (ModuleCard card : cards) {
-			card.tick();
+		if (expandAnim.get() > 0.01f) {
+			for (ModuleCard card : cards) {
+				card.tick();
+			}
 		}
 	}
 
 	public int getHeight() {
+		if (expandAnim.get() < 0.01f) {
+			return headerHeight;
+		}
 		return headerHeight + (int) (contentHeight() * expandAnim.get());
 	}
 
@@ -65,43 +80,64 @@ public final class CategoryPanel {
 		return total;
 	}
 
+	public boolean isExpanded() {
+		return expanded;
+	}
+
 	public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
+		int height = getHeight();
+		// Entirely outside clip? skip
+		if (clipBottom > clipTop && (y + height < clipTop || y > clipBottom)) {
+			return;
+		}
+
 		boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + headerHeight;
 		hoverAnim.setTarget(hovered ? 1.0f : 0.0f);
-		int headerFill = ColorUtil.lerp(hoverAnim.get(),
-			ColorUtil.withAlpha(Theme.NAVY, 170),
-			ColorUtil.withAlpha(Theme.PRIMARY, 120));
-		GlassRenderer.frostedPanel(graphics, x, y, width, getHeight(), 12, headerFill, Theme.BORDER);
 
-		graphics.drawString(font, category.getIcon() + "  " + category.getDisplayName(), x + 14, y + 10, Theme.WHITE, false);
-		graphics.drawString(font, category.getDescription(), x + 14, y + 24, Theme.TEXT_DIM, false);
-		graphics.drawString(font, expanded ? "▼" : "▶", x + width - 20, y + 14, Theme.CYAN, false);
+		int headerFill = hovered
+			? Theme.CARD_BG_ON
+			: Theme.CARD_BG;
+		GlassRenderer.panel(graphics, x, y, width, headerHeight, headerFill, Theme.BORDER);
+		// Accent bar
+		graphics.fill(x, y, x + 3, y + headerHeight, Theme.ACCENT);
 
-		if (expandAnim.get() > 0.01f) {
-			GlassRenderer.enableScissor(graphics, x + 4, y + headerHeight, width - 8, getHeight() - headerHeight);
-			if (cards.isEmpty()) {
-				graphics.drawString(font, "No modules registered yet", x + 16, y + headerHeight + 8, Theme.TEXT_DIM, false);
-			} else {
-				int gap = 8;
-				int cardW = (width - 24 - gap) / 2;
-				int cx = x + 12;
-				int cy = y + headerHeight + 8;
-				int col = 0;
-				int rowHeight = 0;
-				for (ModuleCard card : cards) {
-					card.setBounds(cx + col * (cardW + gap), cy, cardW);
-					card.render(graphics, font, mouseX, mouseY);
-					rowHeight = Math.max(rowHeight, card.getHeight());
-					col++;
-					if (col == 2) {
-						col = 0;
-						cy += rowHeight + gap;
-						rowHeight = 0;
-					}
-				}
-			}
-			GlassRenderer.disableScissor(graphics);
+		graphics.drawString(font, titleCache, x + 14, y + 10, Theme.WHITE, false);
+		graphics.drawString(font, descCache, x + 14, y + 24, Theme.TEXT_DIM, false);
+		graphics.drawString(font, expanded ? "▴" : "▾", x + width - 20, y + 14, Theme.CYAN, false);
+
+		if (expandAnim.get() <= 0.01f) {
+			return;
 		}
+
+		int contentTop = y + headerHeight;
+		int contentH = height - headerHeight;
+		GlassRenderer.enableScissor(graphics, x + 2, Math.max(contentTop, clipTop), width - 4,
+			Math.max(0, Math.min(contentTop + contentH, clipBottom) - Math.max(contentTop, clipTop)));
+
+		int gap = 8;
+		int cardW = (width - 24 - gap) / 2;
+		int cx = x + 12;
+		int cy = contentTop + 8;
+		int col = 0;
+		int rowHeight = 0;
+		for (ModuleCard card : cards) {
+			int cardX = cx + col * (cardW + gap);
+			int cardY = cy;
+			int cardH = card.getHeight();
+			// Vertical cull
+			if (cardY + cardH >= clipTop && cardY <= clipBottom) {
+				card.setBounds(cardX, cardY, cardW);
+				card.render(graphics, font, mouseX, mouseY);
+			}
+			rowHeight = Math.max(rowHeight, cardH);
+			col++;
+			if (col == 2) {
+				col = 0;
+				cy += rowHeight + gap;
+				rowHeight = 0;
+			}
+		}
+		GlassRenderer.disableScissor(graphics);
 	}
 
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -120,6 +156,9 @@ public final class CategoryPanel {
 	}
 
 	public void mouseDragged(double mouseX, double mouseY, int button) {
+		if (expandAnim.get() <= 0.5f) {
+			return;
+		}
 		for (ModuleCard card : cards) {
 			card.mouseDragged(mouseX, mouseY, button);
 		}

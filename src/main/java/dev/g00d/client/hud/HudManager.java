@@ -1,7 +1,6 @@
 package dev.g00d.client.hud;
 
 import dev.g00d.client.G00DClient;
-import dev.g00d.client.event.events.RenderHudEvent;
 import dev.g00d.client.gui.G00DScreen;
 import dev.g00d.client.hud.elements.ActiveModulesHud;
 import dev.g00d.client.hud.elements.ArmorHud;
@@ -23,15 +22,16 @@ import java.util.List;
 
 public final class HudManager {
 	private final List<HudElement> elements = new ArrayList<>();
+	private final List<HudElement> visibleScratch = new ArrayList<>(8);
 	private boolean editorOpen;
 
 	public void register() {
 		elements.clear();
-		elements.add(new FpsHud());
-		elements.add(new CpsHud());
+		elements.add(new FpsHud());          // default ON
+		elements.add(new KeystrokesHud());   // default ON
+		elements.add(new CpsHud());          // default OFF
 		elements.add(new PingHud());
 		elements.add(new CoordinatesHud());
-		elements.add(new KeystrokesHud());
 		elements.add(new TargetHud());
 		elements.add(new ArmorHud());
 		elements.add(new PotionHud());
@@ -68,6 +68,11 @@ public final class HudManager {
 		if (!(client.screen instanceof G00DScreen screen) || !screen.isHudEditorOpen()) {
 			editorOpen = false;
 		}
+		for (HudElement element : elements) {
+			if (element.isVisible()) {
+				element.tick(client);
+			}
+		}
 	}
 
 	public void render(GuiGraphics graphics, DeltaTracker delta) {
@@ -75,16 +80,17 @@ public final class HudManager {
 		if (client == null || client.options.hideGui) {
 			return;
 		}
+
+		// Only visible elements — no event bus spam, no per-module HUD scan unless opted in
 		for (HudElement element : elements) {
 			if (!element.isVisible()) {
 				continue;
 			}
 			element.render(graphics, client, delta);
 		}
-		G00DClient.get().events().post(new RenderHudEvent(graphics, delta));
-		for (var module : G00DClient.get().modules().getEnabled()) {
-			module.onHudRender(graphics, delta);
-		}
+
+		// Opt-in module HUD overlays only
+		G00DClient.get().modules().renderEnabledHud(graphics, delta);
 	}
 
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -92,7 +98,8 @@ public final class HudManager {
 			return false;
 		}
 		for (int i = elements.size() - 1; i >= 0; i--) {
-			if (elements.get(i).mouseClicked(mouseX, mouseY, button)) {
+			HudElement element = elements.get(i);
+			if (element.isVisible() && element.mouseClicked(mouseX, mouseY, button)) {
 				return true;
 			}
 		}

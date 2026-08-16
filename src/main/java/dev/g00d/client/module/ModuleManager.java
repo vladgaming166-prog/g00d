@@ -174,4 +174,13 @@ public final class ModuleManager {
 			}
 		}
 	}
+
+	/** Zero-allocation HUD overlay dispatch. */
+	public void renderEnabledHud(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker delta) {
+		for (Module module : modules.values()) {
+			if (module.isEnabled() && module.rendersHud()) {
+				module.onHudRender(graphics, delta);
+			}
+		}
+	}
 }

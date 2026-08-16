@@ -15,7 +15,9 @@ public final class HitIndicators extends Module {
 
 	public HitIndicators() {
 		super("Hit Indicators", "Flash crosshair on successful hits", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {

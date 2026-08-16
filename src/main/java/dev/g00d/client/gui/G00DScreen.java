@@ -9,12 +9,12 @@ import dev.g00d.client.gui.views.ConfigView;
 import dev.g00d.client.gui.views.HudEditorView;
 import dev.g00d.client.gui.views.SettingsView;
 import dev.g00d.client.module.UiCategory;
-import dev.g00d.client.util.ColorUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
@@ -30,7 +30,7 @@ public final class G00DScreen extends Screen {
 	}
 
 	private final List<CategoryPanel> categories = new ArrayList<>();
-	private final Animation openAnim = new Animation(0.0f, 10.0f);
+	private final Animation openAnim = new Animation(0.0f, 12.0f);
 	private final SettingsView settingsView = new SettingsView();
 	private final ConfigView configView = new ConfigView();
 	private final HudEditorView hudEditorView = new HudEditorView();
@@ -64,19 +64,24 @@ public final class G00DScreen extends Screen {
 	@Override
 	public void tick() {
 		openAnim.update(1.0f);
-		scroll = Mth.lerp(0.35f, scroll, targetScroll);
-		for (CategoryPanel panel : categories) {
-			panel.tick();
+		scroll = Mth.lerp(0.4f, scroll, targetScroll);
+		if (view == View.MODULES) {
+			for (CategoryPanel panel : categories) {
+				panel.tick();
+			}
+		} else if (view == View.SETTINGS) {
+			settingsView.tick();
+		} else if (view == View.CONFIG) {
+			configView.tick();
+		} else {
+			hudEditorView.tick();
 		}
-		settingsView.tick();
-		configView.tick();
-		hudEditorView.tick();
 	}
 
 	private void layout() {
 		float scale = Theme.guiScale;
-		panelW = Mth.clamp((int) (width * 0.62f * scale), 420, 720);
-		panelH = Mth.clamp((int) (height * 0.72f * scale), 320, 520);
+		panelW = Mth.clamp((int) (width * 0.58f * scale), 440, 700);
+		panelH = Mth.clamp((int) (height * 0.70f * scale), 340, 540);
 		panelX = (width - panelW) / 2;
 		panelY = (height - panelH) / 2;
 
@@ -91,22 +96,27 @@ public final class G00DScreen extends Screen {
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		float open = openAnim.get();
-		int backdrop = ColorUtil.withAlpha(Theme.NAVY, (int) (180 * open));
-		graphics.fill(0, 0, width, height, backdrop);
-		gradientAccent(graphics, open);
+		graphics.fill(0, 0, width, height, ARGB.color((int) (160 * open), 6, 10, 22));
 
-		int drawY = panelY + (int) ((1.0f - open) * 24.0f);
-		GlassRenderer.frostedPanel(graphics, panelX, drawY, panelW, panelH, 14, Theme.PANEL_BG, Theme.BORDER);
+		int drawY = panelY + (int) ((1.0f - open) * 16.0f);
+		GlassRenderer.frostedPanel(graphics, panelX, drawY, panelW, panelH, 12, Theme.PANEL_BG, Theme.BORDER);
+		// Brand accent line
+		graphics.fill(panelX + 18, drawY + 46, panelX + panelW - 18, drawY + 47, Theme.ACCENT);
 
-		graphics.drawString(this.font, "G00D CLIENT", panelX + 22, drawY + 18, Theme.WHITE, false);
-		graphics.drawString(this.font, "Liquid Glass Control Deck", panelX + 22, drawY + 34, Theme.TEXT_DIM, false);
+		graphics.drawString(this.font, "G00D CLIENT", panelX + 22, drawY + 16, Theme.WHITE, false);
+		graphics.drawString(this.font, "PvP · Bridging · HUD", panelX + 22, drawY + 30, Theme.TEXT_DIM, false);
 
 		renderBottomButtons(graphics, mouseX, mouseY, drawY);
 
-		GlassRenderer.enableScissor(graphics, panelX + 12, drawY + 54, panelW - 24, panelH - 100);
-		int contentY = drawY + 58 - (int) scroll;
+		int contentTop = drawY + 54;
+		int contentH = panelH - 100;
+		GlassRenderer.enableScissor(graphics, panelX + 12, contentTop, panelW - 24, contentH);
+		int contentY = contentTop - (int) scroll;
+		int clipTop = contentTop;
+		int clipBottom = contentTop + contentH;
+
 		switch (view) {
-			case MODULES -> renderModules(graphics, mouseX, mouseY, contentY);
+			case MODULES -> renderModules(graphics, mouseX, mouseY, contentY, clipTop, clipBottom);
 			case SETTINGS -> settingsView.render(graphics, this.font, panelX + 18, contentY, panelW - 36, mouseX, mouseY);
 			case CONFIG -> configView.render(graphics, this.font, panelX + 18, contentY, panelW - 36, mouseX, mouseY);
 			case HUD -> hudEditorView.render(graphics, this.font, panelX + 18, contentY, panelW - 36, mouseX, mouseY);
@@ -116,17 +126,11 @@ public final class G00DScreen extends Screen {
 		super.render(graphics, mouseX, mouseY, partialTick);
 	}
 
-	private void gradientAccent(GuiGraphics graphics, float open) {
-		int top = ColorUtil.withAlpha(Theme.PRIMARY, (int) (40 * open));
-		int bottom = ColorUtil.withAlpha(Theme.CYAN, (int) (18 * open));
-		graphics.fillGradient(0, 0, width, height / 2, top, 0x00000000);
-		graphics.fillGradient(0, height / 2, width, height, 0x00000000, bottom);
-	}
-
-	private void renderModules(GuiGraphics graphics, int mouseX, int mouseY, int contentY) {
+	private void renderModules(GuiGraphics graphics, int mouseX, int mouseY, int contentY, int clipTop, int clipBottom) {
 		int y = contentY;
 		for (CategoryPanel panel : categories) {
 			panel.setBounds(panelX + 18, y, panelW - 36);
+			panel.setClip(clipTop, clipBottom);
 			panel.render(graphics, this.font, mouseX, mouseY);
 			y += panel.getHeight() + 10;
 		}
@@ -135,30 +139,22 @@ public final class G00DScreen extends Screen {
 	}
 
 	private void renderBottomButtons(GuiGraphics graphics, int mouseX, int mouseY, int drawY) {
-		String[] labels = {"Settings", "Config", "HUD"};
-		View[] views = {View.SETTINGS, View.CONFIG, View.HUD};
-		int buttonW = 88;
+		String[] labels = {"Modules", "Settings", "Config", "HUD"};
+		View[] views = {View.MODULES, View.SETTINGS, View.CONFIG, View.HUD};
+		int buttonW = 78;
 		int buttonH = 22;
-		int startX = panelX + panelW - (buttonW * 3) - 36;
+		int total = labels.length * buttonW + (labels.length - 1) * 8;
+		int startX = panelX + (panelW - total) / 2;
 		int by = drawY + panelH - 34;
 		for (int i = 0; i < labels.length; i++) {
 			int bx = startX + i * (buttonW + 8);
 			boolean hovered = mouseX >= bx && mouseX <= bx + buttonW && mouseY >= by && mouseY <= by + buttonH;
 			boolean active = view == views[i];
-			int fill = active ? ColorUtil.withAlpha(Theme.CYAN, 90) : ColorUtil.withAlpha(Theme.NAVY, hovered ? 180 : 140);
-			GlassRenderer.roundedRect(graphics, bx, by, buttonW, buttonH, 6, fill);
-			GlassRenderer.roundedBorder(graphics, bx, by, buttonW, buttonH, 6, Theme.BORDER, 1);
+			int fill = active ? Theme.CARD_BG_ON : (hovered ? ARGB.color(200, 18, 28, 48) : Theme.CARD_BG);
+			GlassRenderer.panel(graphics, bx, by, buttonW, buttonH, fill, active ? Theme.CYAN : Theme.BORDER);
 			int textX = bx + (buttonW - this.font.width(labels[i])) / 2;
 			graphics.drawString(this.font, labels[i], textX, by + 7, Theme.TEXT, false);
 		}
-
-		int modulesX = panelX + 18;
-		boolean modulesHovered = mouseX >= modulesX && mouseX <= modulesX + 88 && mouseY >= by && mouseY <= by + buttonH;
-		boolean modulesActive = view == View.MODULES;
-		int fill = modulesActive ? ColorUtil.withAlpha(Theme.PRIMARY, 110) : ColorUtil.withAlpha(Theme.NAVY, modulesHovered ? 180 : 140);
-		GlassRenderer.roundedRect(graphics, modulesX, by, 88, buttonH, 6, fill);
-		GlassRenderer.roundedBorder(graphics, modulesX, by, 88, buttonH, 6, Theme.BORDER, 1);
-		graphics.drawString(this.font, "Modules", modulesX + 20, by + 7, Theme.TEXT, false);
 	}
 
 	@Override
@@ -171,17 +167,13 @@ public final class G00DScreen extends Screen {
 		}
 
 		int drawY = panelY;
-		int buttonW = 88;
+		int buttonW = 78;
 		int buttonH = 22;
 		int by = drawY + panelH - 34;
-		int modulesX = panelX + 18;
-		if (mouseX >= modulesX && mouseX <= modulesX + 88 && mouseY >= by && mouseY <= by + buttonH) {
-			view = View.MODULES;
-			return true;
-		}
-		String[] labels = {"Settings", "Config", "HUD"};
-		View[] views = {View.SETTINGS, View.CONFIG, View.HUD};
-		int startX = panelX + panelW - (buttonW * 3) - 36;
+		String[] labels = {"Modules", "Settings", "Config", "HUD"};
+		View[] views = {View.MODULES, View.SETTINGS, View.CONFIG, View.HUD};
+		int total = labels.length * buttonW + (labels.length - 1) * 8;
+		int startX = panelX + (panelW - total) / 2;
 		for (int i = 0; i < labels.length; i++) {
 			int bx = startX + i * (buttonW + 8);
 			if (mouseX >= bx && mouseX <= bx + buttonW && mouseY >= by && mouseY <= by + buttonH) {
@@ -190,7 +182,7 @@ public final class G00DScreen extends Screen {
 			}
 		}
 
-		int contentY = drawY + 58 - (int) scroll;
+		int contentY = drawY + 54 - (int) scroll;
 		boolean consumed = switch (view) {
 			case MODULES -> {
 				boolean hit = false;
@@ -236,7 +228,7 @@ public final class G00DScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		targetScroll -= (float) (scrollY * 18.0);
+		targetScroll -= (float) (scrollY * 22.0);
 		return true;
 	}
 
@@ -258,6 +250,7 @@ public final class G00DScreen extends Screen {
 	public void onClose() {
 		G00DClient.get().config().setGuiPos(panelX, panelY);
 		G00DClient.get().config().setGuiScale(Theme.guiScale);
+		G00DClient.get().config().saveQuiet();
 		super.onClose();
 	}
 

@@ -45,8 +45,7 @@ public final class ConfigView {
 
 	private static void drawButton(GuiGraphics graphics, Font font, int x, int y, int w, int h, String label, int mouseX, int mouseY) {
 		boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-		GlassRenderer.roundedRect(graphics, x, y, w, h, 6, ColorUtil.withAlpha(Theme.NAVY, hovered ? 200 : 150));
-		GlassRenderer.roundedBorder(graphics, x, y, w, h, 6, Theme.BORDER, 1);
+		GlassRenderer.panel(graphics, x, y, w, h, ColorUtil.withAlpha(Theme.NAVY, hovered ? 200 : 150), Theme.BORDER);
 		graphics.drawString(font, label, x + (w - font.width(label)) / 2, y + 8, Theme.TEXT, false);
 	}
 

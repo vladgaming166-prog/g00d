@@ -22,7 +22,9 @@ public final class PlayerEsp extends Module {
 
 	public PlayerEsp() {
 		super("Player ESP", "List nearby players on HUD", Category.RENDER, UiCategory.PVP_GOD);
-	}
+	
+		enableHudRender();
+}
 
 	@Override
 	public void onTick(Minecraft client) {
@@ -33,7 +35,7 @@ public final class PlayerEsp extends Module {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null || client.level == null) return;
 		int y = 180;
-		GlassRenderer.frostedPanel(graphics, client.getWindow().getGuiScaledWidth() - 130, y, 122, 70, 5, Theme.PANEL_BG, Theme.BORDER);
+		GlassRenderer.hudPanel(graphics, client.getWindow().getGuiScaledWidth() - 130, y, 122, 70, Theme.PANEL_BG, Theme.BORDER);
 		graphics.drawString(client.font, "Players", client.getWindow().getGuiScaledWidth() - 122, y + 4, color.getArgb(), false);
 		int row = 0;
 		for (Player player : client.level.players()) {

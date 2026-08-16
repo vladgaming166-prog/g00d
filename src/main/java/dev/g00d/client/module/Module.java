@@ -20,6 +20,7 @@ public abstract class Module {
 	private final List<Setting<?>> settings = new ArrayList<>();
 	private final KeybindSetting keybind;
 	private boolean enabled;
+	private boolean rendersHud;
 
 	protected Module(String name, String description, Category category, UiCategory uiCategory) {
 		this(name, description, category, uiCategory, GLFW.GLFW_KEY_UNKNOWN);
@@ -104,6 +105,15 @@ public abstract class Module {
 	}
 
 	public void onTick(Minecraft client) {
+	}
+
+	/** Modules that draw overlays must call {@link #enableHudRender()} in their constructor. */
+	protected void enableHudRender() {
+		this.rendersHud = true;
+	}
+
+	public boolean rendersHud() {
+		return rendersHud;
 	}
 
 	public void onHudRender(GuiGraphics graphics, DeltaTracker delta) {
